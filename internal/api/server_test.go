@@ -272,5 +272,20 @@ func TestBadJSONAddReturnsInvalidPubkey(t *testing.T) {
 	}
 }
 
-// keep http reference to avoid unused import if helpers shrink.
-var _ = http.StatusOK
+// TestBadJSONCodeIsUnifiedAcrossHandlers locks in the review fix: all three
+// endpoints must return the SAME error code for malformed JSON. Previously
+// list used INVALID_USERNAME while add/remove used INVALID_PUBKEY.
+func TestBadJSONCodeIsUnifiedAcrossHandlers(t *testing.T) {
+	cases := []string{"/v1/keys/add", "/v1/keys/remove", "/v1/keys/list"}
+	for _, path := range cases {
+		h, _ := newHandlerForTest(t)
+		req := httptest.NewRequest(http.MethodPost, path, strings.NewReader("{not json"))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		var resp keyResponse
+		json.NewDecoder(rec.Body).Decode(&resp)
+		if resp.OK || resp.ErrorCode != "INVALID_PUBKEY" {
+			t.Errorf("%s: resp=%+v want INVALID_PUBKEY on bad json", path, resp)
+		}
+	}
+}

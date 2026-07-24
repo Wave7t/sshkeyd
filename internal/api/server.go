@@ -151,7 +151,10 @@ type listResponse struct {
 func (h *Handler) handleList(w http.ResponseWriter, r *http.Request) {
 	var req listRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusOK, errResp("INVALID_USERNAME", "malformed request body"))
+		// Bad-JSON code is unified across all three handlers as INVALID_PUBKEY
+		// (the contract's generic "client sent garbage" code); see handleAdd
+		// and handleRemove for the same mapping.
+		writeJSON(w, http.StatusOK, errResp("INVALID_PUBKEY", "malformed request body"))
 		return
 	}
 	user, err := h.Store.ValidateUser(req.SSHUsername)
@@ -161,7 +164,7 @@ func (h *Handler) handleList(w http.ResponseWriter, r *http.Request) {
 	}
 	keys, err := h.Store.ListKeys(user)
 	if err != nil {
-		writeJSON(w, http.StatusOK, errResp("INTERNAL", err.Error()))
+		writeJSON(w, http.StatusOK, errResp("INTERNAL", "internal error"))
 		return
 	}
 	writeJSON(w, http.StatusOK, listResponse{OK: true, Fingerprints: keys})
@@ -183,7 +186,9 @@ func (h *Handler) mapStoreErr(err error, fp string) keyResponse {
 	case sshkey.ErrBadOwner:
 		return errResp("INVALID_USERNAME", "unsafe home directory ownership")
 	default:
-		return errResp("INTERNAL", err.Error())
+		// Don't leak internal store error detail to the client; surface a
+		// fixed message. The real error is still in the server log / audit.
+		return errResp("INTERNAL", "internal error")
 	}
 }
 
