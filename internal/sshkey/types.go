@@ -10,6 +10,19 @@ type PublicKey struct {
 	Fingerprint string // SHA256:<base64 nopad>
 }
 
+// User is a resolved system account.
+type User struct {
+	Username string
+	UID      int
+	GID      int
+	HomeDir  string
+}
+
+// UserResolver maps a username to a system account (abstracted for testing).
+type UserResolver interface {
+	Lookup(username string) (*User, error)
+}
+
 // 哨兵错误（与契约错误码一一映射，见 internal/api）
 var (
 	ErrInvalidPubkey = errors.New("invalid public key")

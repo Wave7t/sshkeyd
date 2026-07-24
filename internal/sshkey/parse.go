@@ -1,10 +1,9 @@
 package sshkey
 
 import (
-	_base64 "encoding/base64"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/binary"
-	"errors"
 	"strings"
 )
 
@@ -27,10 +26,10 @@ const (
 func ParsePublicKey(line string) (*PublicKey, error) {
 	line = strings.TrimSpace(line)
 	if line == "" {
-		return nil, errors.New("empty public key")
+		return nil, ErrInvalidPubkey
 	}
 	if len(line) > maxLineLen {
-		return nil, errors.New("public key too long")
+		return nil, ErrInvalidPubkey
 	}
 	parts := strings.SplitN(line, " ", 3)
 	if len(parts) < 2 {
@@ -48,7 +47,7 @@ func ParsePublicKey(line string) (*PublicKey, error) {
 	if len(b64) > maxB64Len {
 		return nil, ErrInvalidPubkey
 	}
-	blob, err := _base64.StdEncoding.DecodeString(b64)
+	blob, err := base64.StdEncoding.DecodeString(b64)
 	if err != nil {
 		return nil, ErrInvalidPubkey
 	}
@@ -59,7 +58,7 @@ func ParsePublicKey(line string) (*PublicKey, error) {
 		return nil, ErrInvalidPubkey
 	}
 	sum := sha256.Sum256(blob)
-	fp := "SHA256:" + strings.TrimRight(_base64.StdEncoding.EncodeToString(sum[:]), "=")
+	fp := "SHA256:" + strings.TrimRight(base64.StdEncoding.EncodeToString(sum[:]), "=")
 	return &PublicKey{Type: keyType, Base64: b64, Comment: comment, Fingerprint: fp}, nil
 }
 
