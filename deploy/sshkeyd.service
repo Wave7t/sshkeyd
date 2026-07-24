@@ -1,0 +1,16 @@
+[Unit]
+Description=sshkeyd (SSH authorized_keys writer, mTLS)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/sshkeyd -config /etc/sshkeyd/config.toml
+Restart=always
+RestartSec=3
+User=root
+NoNewPrivileges=true
+ProtectSystem=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

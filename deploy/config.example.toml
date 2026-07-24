@@ -1,0 +1,8 @@
+listen          = "172.17.0.1:9222"
+ca_cert         = "/etc/sshkeyd/ca.pem"
+server_cert     = "/etc/sshkeyd/server.crt"
+server_key      = "/etc/sshkeyd/server.key"
+revoked_serials = "/etc/sshkeyd/revoked-serials.txt"
+home_root       = "/home"
+min_uid         = 1000
+audit_log       = "/var/log/sshkeyd.log"
