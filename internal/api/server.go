@@ -140,12 +140,19 @@ type listRequest struct {
 	SSHUsername string `json:"ssh_username"`
 }
 
-// listResponse extends keyResponse with the fingerprints slice on success.
+// keyInfo is one installed public key's client-facing view (no base64 blob).
+type keyInfo struct {
+	Type        string `json:"type"`
+	Comment     string `json:"comment"`
+	Fingerprint string `json:"fingerprint"`
+}
+
+// listResponse returns the installed keys on success (authorized_keys = source of truth).
 type listResponse struct {
-	OK           bool     `json:"ok"`
-	Fingerprints []string `json:"fingerprints,omitempty"`
-	ErrorCode    string   `json:"error_code,omitempty"`
-	ErrorMessage string   `json:"error_message,omitempty"`
+	OK           bool      `json:"ok"`
+	Keys         []keyInfo `json:"keys,omitempty"`
+	ErrorCode    string    `json:"error_code,omitempty"`
+	ErrorMessage string    `json:"error_message,omitempty"`
 }
 
 func (h *Handler) handleList(w http.ResponseWriter, r *http.Request) {
@@ -167,7 +174,11 @@ func (h *Handler) handleList(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, errResp("INTERNAL", "internal error"))
 		return
 	}
-	writeJSON(w, http.StatusOK, listResponse{OK: true, Fingerprints: keys})
+	infos := make([]keyInfo, 0, len(keys))
+	for _, k := range keys {
+		infos = append(infos, keyInfo{Type: k.Type, Comment: k.Comment, Fingerprint: k.Fingerprint})
+	}
+	writeJSON(w, http.StatusOK, listResponse{OK: true, Keys: infos})
 }
 
 // mapStoreErr converts sshkey sentinel errors to contract codes. Idempotent

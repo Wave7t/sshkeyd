@@ -71,19 +71,11 @@ func (s *Store) RemoveKey(u *User, fingerprint string) error {
 	return s.removeLocked(u, fingerprint)
 }
 
-// ListKeys returns the fingerprints of all currently-installed keys.
-func (s *Store) ListKeys(u *User) ([]string, error) {
+// ListKeys returns all currently-installed public keys (parsed from authorized_keys).
+func (s *Store) ListKeys(u *User) ([]*PublicKey, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	pubs, err := s.readAuthorizedKeys(u)
-	if err != nil {
-		return nil, err
-	}
-	fps := make([]string, 0, len(pubs))
-	for _, p := range pubs {
-		fps = append(fps, p.Fingerprint)
-	}
-	return fps, nil
+	return s.readAuthorizedKeys(u)
 }
 
 // --- locked helpers ---

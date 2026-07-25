@@ -49,7 +49,7 @@ func TestWriteAndList(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListKeys: %v", err)
 	}
-	if len(keys) != 1 || keys[0] != pub.Fingerprint {
+	if len(keys) != 1 || keys[0].Fingerprint != pub.Fingerprint {
 		t.Errorf("keys=%v", keys)
 	}
 	// authorized_keys mode 0600, owned by uid

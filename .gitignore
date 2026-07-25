@@ -1,2 +1,6 @@
 .superpowers/
 /sshkeyd
+/sshkeyd-linux
+/ca-out/
+*.pem
+*.key

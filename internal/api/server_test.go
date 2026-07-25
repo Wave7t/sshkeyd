@@ -229,17 +229,21 @@ func TestListReturnsFingerprints(t *testing.T) {
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 	var resp struct {
-		OK           bool     `json:"ok"`
-		Fingerprints []string `json:"fingerprints"`
-		ErrorCode    string   `json:"error_code"`
-		ErrorMessage string   `json:"error_message"`
+		OK        bool `json:"ok"`
+		Keys      []struct {
+			Type        string `json:"type"`
+			Comment     string `json:"comment"`
+			Fingerprint string `json:"fingerprint"`
+		} `json:"keys"`
+		ErrorCode    string `json:"error_code"`
+		ErrorMessage string `json:"error_message"`
 	}
 	json.NewDecoder(rec.Body).Decode(&resp)
 	if !resp.OK {
 		t.Errorf("resp=%+v want ok=true", resp)
 	}
-	if len(resp.Fingerprints) != 1 || resp.Fingerprints[0] != testEd25519FP {
-		t.Errorf("fingerprints=%v want [%s]", resp.Fingerprints, testEd25519FP)
+	if len(resp.Keys) != 1 || resp.Keys[0].Fingerprint != testEd25519FP {
+		t.Errorf("keys=%+v want fingerprint %s", resp.Keys, testEd25519FP)
 	}
 }
 

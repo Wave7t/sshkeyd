@@ -7,9 +7,10 @@ cat > "$OUT/ca-csr.json" <<'JSON'
 {"CN":"sshkeyd-ca","key":{"algo":"rsa","size":2048},"names":[{"CN":"sshkeyd-ca"}]}
 JSON
 cfssl gencert -initca "$OUT/ca-csr.json" | cfssljson -bare "$OUT/ca"
-# 服务端证书（10 年）
+# 服务端证书（10 年）。hosts=SAN：填 daemon 监听地址（design homepage_default 网关 172.20.0.1，
+# homepage 容器经此 IP 访问 daemon，故须为 IP SAN；改部署环境时同步改此处与 config.toml）。
 cat > "$OUT/server-csr.json" <<'JSON'
-{"CN":"sshkeyd","key":{"algo":"rsa","size":2048},"hosts":["sshkeyd"]}
+{"CN":"sshkeyd","key":{"algo":"rsa","size":2048},"hosts":["172.20.0.1"]}
 JSON
 cfssl gencert -ca "$OUT/ca.pem" -ca-key "$OUT/ca-key.pem" -expiry 87600h "$OUT/server-csr.json" | cfssljson -bare "$OUT/server"
 # 客户端证书（90 天，CN=homepage）
