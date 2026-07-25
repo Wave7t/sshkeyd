@@ -229,8 +229,8 @@ func TestListReturnsFingerprints(t *testing.T) {
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 	var resp struct {
-		OK        bool `json:"ok"`
-		Keys      []struct {
+		OK   bool `json:"ok"`
+		Keys []struct {
 			Type        string `json:"type"`
 			Comment     string `json:"comment"`
 			Fingerprint string `json:"fingerprint"`

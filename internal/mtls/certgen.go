@@ -43,7 +43,7 @@ type tb interface {
 // test's *testing.T is in scope.
 type fatalT struct{}
 
-func (fatalT) Helper()                   {}
+func (fatalT) Helper()                           {}
 func (fatalT) Fatalf(format string, args ...any) { log.Fatalf(format, args...) }
 
 // GenCA generates a self-signed test CA certificate + RSA private key. On any
